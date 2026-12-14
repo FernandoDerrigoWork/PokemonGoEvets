@@ -1096,9 +1096,12 @@ async function syncLiveData() {
     if (Array.isArray(rawRaids) && rawRaids.length > 0) {
       state.raids = rawRaids.map(r => {
         const tierRaw = String(r.tier || '').toLowerCase();
+        const nameRaw = String(r.name || '').toLowerCase();
+        const isShadow = tierRaw.includes('shadow') || nameRaw.includes('shadow') || nameRaw.includes('oscuro');
+
         let tier = '3';
         if (tierRaw.includes('mega') || tierRaw.includes('primal')) tier = 'mega';
-        else if (tierRaw.includes('shadow')) tier = 'shadow';
+        else if (isShadow) tier = 'shadow';
         else if (tierRaw.includes('5')) tier = '5';
         else if (tierRaw.includes('1')) tier = '1';
 
@@ -1110,6 +1113,7 @@ async function syncLiveData() {
           rawImage: r.image || '',
           name: localizePokemonName(r.name),
           tier,
+          isShadow,
           types: types.length ? types : ['normal'],
           shiny: Boolean(r.canBeShiny),
           cp20: r.combatPower?.normal?.max || '—',
@@ -1249,7 +1253,10 @@ function renderRaids() {
   const query = state.raidSearch.trim().toLowerCase();
 
   const filtered = state.raids.filter(b => {
-    const matchTier = state.activeTier === 'all' || b.tier === state.activeTier;
+    const isShadowBoss = Boolean(b.isShadow || b.tier === 'shadow' || b.name.toLowerCase().includes('oscuro'));
+    const matchTier = state.activeTier === 'all'
+      || (state.activeTier === 'shadow' && isShadowBoss)
+      || (state.activeTier !== 'shadow' && b.tier === state.activeTier);
     const typeNames = b.types.map(t => (TYPES_ES[t]?.name || t).toLowerCase()).join(' ');
     const matchText = !query || b.name.toLowerCase().includes(query) || typeNames.includes(query);
     return matchTier && matchText;
