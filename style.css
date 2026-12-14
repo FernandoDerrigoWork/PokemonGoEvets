@@ -1068,6 +1068,31 @@ select, input[type="text"], input[type="time"] {
   color: var(--muted);
 }
 
+.footer-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.visit-counter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 5px 13px;
+  border-radius: 99px;
+  font-size: 0.8rem;
+  color: #cbd5e1;
+}
+
+.visit-counter-pill strong {
+  color: var(--primary);
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+}
+
 .tpl-inputs-row {
   display: grid;
   grid-template-columns: 1fr 130px;

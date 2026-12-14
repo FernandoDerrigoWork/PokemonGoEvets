@@ -2119,5 +2119,43 @@ document.addEventListener('DOMContentLoaded', () => {
 
   initGuideTools();
   initGame();
+  initVisitCounter();
   syncLiveData();
 });
+
+// ==================== CONTADOR DE VISITAS GLOBAL ====================
+async function initVisitCounter() {
+  const countEl = document.getElementById('visit-count');
+  if (!countEl) return;
+
+  // Evita sumar múltiples veces en la misma sesión de pestaña
+  const sessionKey = 'pogo_hub_counted_session';
+  const alreadyCounted = sessionStorage.getItem(sessionKey);
+  const namespace = 'pogo-hub-es-web';
+  const key = 'visitas';
+  const endpoint = alreadyCounted
+    ? `https://api.counterapi.dev/v1/${namespace}/${key}`
+    : `https://api.counterapi.dev/v1/${namespace}/${key}/up`;
+
+  try {
+    const res = await fetch(endpoint, { cache: 'no-store' });
+    if (!res.ok) throw new Error('Counter API error');
+    const data = await res.json();
+    const total = Number(data.count ?? data.value ?? 0);
+    if (total > 0) {
+      sessionStorage.setItem(sessionKey, '1');
+      countEl.textContent = total.toLocaleString('es-AR');
+      return;
+    }
+    throw new Error('Invalid count');
+  } catch (e) {
+    // Respaldo local si hay bloqueador de rastreadores o sin conexión
+    let localVisits = Number(localStorage.getItem('pogo_local_visits') || 0) || 0;
+    if (!alreadyCounted) {
+      localVisits += 1;
+      localStorage.setItem('pogo_local_visits', String(localVisits));
+      sessionStorage.setItem(sessionKey, '1');
+    }
+    countEl.textContent = `${Math.max(1, localVisits).toLocaleString('es-AR')} (local)`;
+  }
+}
