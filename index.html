@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
+  <title>PoGO Hub — Incursiones, Eventos, Misiones, Huevos y Minijuego</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="pokeball-icon" aria-hidden="true"></div>
+        <div>
+          <h1>PoGO Hub</h1>
+          <span class="subtitle">Incursiones · Eventos · Misiones · Huevos · Guía</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <span id="live-clock" class="clock-pill" title="Fecha y hora local actual"></span>
+        <div class="api-status-box">
+          <span id="api-status-dot" class="status-dot loading"></span>
+          <span id="api-status-text">Sincronizando datos...</span>
+          <button id="btn-refresh" class="btn-icon" title="Actualizar datos en vivo" aria-label="Actualizar datos">↻</button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs container" role="tablist">
+      <button class="nav-tab active" data-tab="raids" role="tab" aria-selected="true">
+        🔥 Incursiones
+      </button>
+      <button class="nav-tab" data-tab="events" role="tab" aria-selected="false">
+        📅 Eventos y Noticias
+      </button>
+      <button class="nav-tab" data-tab="research" role="tab" aria-selected="false">
+        🎯 Misiones
+      </button>
+      <button class="nav-tab" data-tab="eggs" role="tab" aria-selected="false">
+        🥚 Huevos
+      </button>
+      <button class="nav-tab" data-tab="guide" role="tab" aria-selected="false">
+        🧭 Lo Importante
+      </button>
+      <button class="nav-tab" data-tab="minigame" role="tab" aria-selected="false">
+        🎮 Minijuego
+      </button>
+    </nav>
+  </header>
+
+  <main class="container main-content">
+    <section id="tab-raids" class="tab-panel active">
+      <div class="panel-header">
+        <div>
+          <h2>Rotación Activa de Incursiones</h2>
+          <p class="muted">Tocá cualquier jefe para ver sus PC 100% IV, debilidades reales, mejores atacantes y armar plantilla.</p>
+        </div>
+        <div class="search-wrap">
+          <input type="text" id="raid-search" placeholder="Buscar jefe o tipo (ej. Rayquaza, Dragón)..." />
+        </div>
+      </div>
+
+      <div class="filter-pills" id="raid-tier-filters">
+        <button class="pill active" data-tier="all">Todos</button>
+        <button class="pill" data-tier="5">5★ Legendarios</button>
+        <button class="pill" data-tier="mega">Mega / Primigenios</button>
+        <button class="pill" data-tier="shadow">Oscuros</button>
+        <button class="pill" data-tier="3">3★</button>
+        <button class="pill" data-tier="1">1★</button>
+      </div>
+
+      <div id="raids-grid" class="cards-grid"></div>
+    </section>
+
+    <section id="tab-events" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Eventos Activos, Próximos y Noticias</h2>
+          <p class="muted">Todo traducido al español y validado con tu reloj local. <strong>Tocá cualquier evento</strong> para ver qué hay de nuevo, qué Pokémon salen, bonus y consejos.</p>
+        </div>
+        <div class="filter-pills" id="event-status-filters">
+          <button class="pill active" data-evfilter="active">🟢 En curso ahora</button>
+          <button class="pill" data-evfilter="upcoming">⏳ Próximos</button>
+          <button class="pill" data-evfilter="all">Todos vigentes</button>
+          <button class="pill" data-evfilter="past">Finalizados</button>
+        </div>
+      </div>
+
+      <div id="events-grid" class="events-grid"></div>
+    </section>
+
+    <section id="tab-research" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Misiones de Investigación de Campo</h2>
+          <p class="muted">Recompensas actuales de Poképaradas en español (Nivel 15 · Piso IV 10/10/10).</p>
+        </div>
+        <div class="search-wrap">
+          <input type="text" id="research-search" placeholder="Buscar misión o Pokémon (ej. lanzamientos, Spinda)..." />
+        </div>
+      </div>
+
+      <div class="filter-pills" id="research-cat-filters">
+        <button class="pill active" data-rcat="all">Todas</button>
+        <button class="pill" data-rcat="catch">🎯 Captura</button>
+        <button class="pill" data-rcat="throw">⚾ Lanzamientos</button>
+        <button class="pill" data-rcat="battle">⚔️ Combates e Incursiones</button>
+        <button class="pill" data-rcat="buddy">🐾 Compañero y Huevos</button>
+        <button class="pill" data-rcat="event">✨ Evento / Especial</button>
+      </div>
+
+      <div id="research-list" class="research-grid"></div>
+    </section>
+
+    <section id="tab-eggs" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Pokémon en Huevos (Rotación Actual)</h2>
+          <p class="muted">Todos los Pokémon eclosionados salen a <strong>Nivel 20</strong> (Piso IV 10/10/10). Activá la vista Variocolor para comparar.</p>
+        </div>
+        <div class="egg-controls">
+          <button id="btn-eggs-shiny" class="btn-secondary">✨ Ver Variocolor</button>
+          <div class="search-wrap">
+            <input type="text" id="egg-search" placeholder="Buscar Pokémon en huevos..." />
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-pills" id="egg-dist-filters">
+        <button class="pill active" data-eggd="all">Todos los huevos</button>
+        <button class="pill" data-eggd="2 km">🟢 2 km</button>
+        <button class="pill" data-eggd="5 km">🟠 5 km</button>
+        <button class="pill" data-eggd="7 km">🟡 7 km (Regalos)</button>
+        <button class="pill" data-eggd="10 km">🟣 10 km</button>
+        <button class="pill" data-eggd="12 km">🔴 12 km (Rocket)</button>
+        <button class="pill" data-eggd="sync">👟 Sincroaventura</button>
+      </div>
+
+      <div id="eggs-grid" class="cards-grid"></div>
+    </section>
+
+    <section id="tab-guide" class="tab-panel">
+      <div class="guide-layout">
+        <div class="glass-card">
+          <h3>⚔️ Calculadora Rápida de Debilidades</h3>
+          <p class="muted small">Elegí 1 o 2 tipos del jefe o rival para saber exactamente con qué atacarlo.</p>
+
+          <div class="type-selectors">
+            <div class="field-group">
+              <label for="calc-type-1">Tipo Principal</label>
+              <select id="calc-type-1"></select>
+            </div>
+            <div class="field-group">
+              <label for="calc-type-2">Tipo Secundario (opcional)</label>
+              <select id="calc-type-2">
+                <option value="">— Ninguno —</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="calc-results" class="calc-results"></div>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-top-row">
+            <h3>✅ Rutina Diaria del Entrenador</h3>
+            <button id="btn-reset-checklist" class="btn-small">Reiniciar día</button>
+          </div>
+          <p class="muted small">Se guarda automáticamente en tu navegador para no perder recompensas.</p>
+          <ul id="daily-checklist" class="checklist"></ul>
+        </div>
+
+        <div class="glass-card full-span">
+          <h3>📊 Niveles de Captura, Clima y Bonus Clave</h3>
+          <div class="info-table-wrap">
+            <table class="info-table">
+              <thead>
+                <tr>
+                  <th>Fuente de Captura</th>
+                  <th>Nivel Pokémon</th>
+                  <th>Piso de IVs</th>
+                  <th>Prob. Variocolor Estándar</th>
+                  <th>Consejo Clave</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Incursión Normal</strong></td>
+                  <td>Nivel 20</td>
+                  <td>10 / 10 / 10 (67%)</td>
+                  <td>1 en 20 (5★ / Mega)</td>
+                  <td>Usá Baya Frambu Dorada + tiro curvo excelente</td>
+                </tr>
+                <tr>
+                  <td><strong>Incursión Potenciada por Clima</strong></td>
+                  <td>Nivel 25</td>
+                  <td>10 / 10 / 10 (67%)</td>
+                  <td>1 en 20 (5★ / Mega)</td>
+                  <td>Ahorra ~31.000 Polvos Estelares y 28 Caramelos</td>
+                </tr>
+                <tr>
+                  <td><strong>Incursión Oscura</strong></td>
+                  <td>Nivel 20 / 25</td>
+                  <td>6 / 6 / 6</td>
+                  <td>1 en 20 (Jefes 5★)</td>
+                  <td>Un Oscuro 0% pega más que un Normal 100% en incursiones</td>
+                </tr>
+                <tr>
+                  <td><strong>Misiones de Campo / Especial</strong></td>
+                  <td>Nivel 15</td>
+                  <td>10 / 10 / 10 (67%)</td>
+                  <td>Variable según especie</td>
+                  <td>Podés acumular hasta 100 encuentros en la pila de recompensas</td>
+                </tr>
+                <tr>
+                  <td><strong>Huevos Eclosionados (2–12 km)</strong></td>
+                  <td>Nivel 20</td>
+                  <td>10 / 10 / 10 (67%)</td>
+                  <td>Mejorada en 7/10/12 km</td>
+                  <td>Usá Súper Incubadoras en huevos de 10 km y 12 km</td>
+                </tr>
+                <tr>
+                  <td><strong>Intercambio con Suerte</strong></td>
+                  <td>Mantiene nivel</td>
+                  <td>12 / 12 / 12 (80%)</td>
+                  <td>—</td>
+                  <td>Reduce a la mitad el costo de Polvos Estelares al subir nivel</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="weather-strip">
+            <div class="weather-chip">☀️ <strong>Soleado:</strong> Planta, Fuego, Tierra</div>
+            <div class="weather-chip">🌧️ <strong>Lluvioso:</strong> Agua, Eléctrico, Bicho</div>
+            <div class="weather-chip">⛅ <strong>Parc. Nublado:</strong> Normal, Roca</div>
+            <div class="weather-chip">☁️ <strong>Nublado:</strong> Hada, Lucha, Veneno</div>
+            <div class="weather-chip">💨 <strong>Viento:</strong> Dragón, Volador, Psíquico</div>
+            <div class="weather-chip">❄️ <strong>Nieve:</strong> Hielo, Acero</div>
+            <div class="weather-chip">🌫️ <strong>Niebla:</strong> Siniestro, Fantasma</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-minigame" class="tab-panel">
+      <div class="game-wrapper glass-card">
+        <div class="game-header">
+          <div>
+            <h2>🎮 ¿Quién es ese Pokémon? — Edición Radar</h2>
+            <p class="muted small">Adiviná la silueta antes de que se agote el tiempo o jugá el Desafío de Tipos.</p>
+          </div>
+          <div class="game-stats">
+            <div class="stat-pill">🔥 Racha: <strong id="game-streak">0</strong></div>
+            <div class="stat-pill">🏆 Récord: <strong id="game-best">0</strong></div>
+            <button id="btn-sound" class="btn-icon" title="Activar/Desactivar sonido">🔊</button>
+          </div>
+        </div>
+
+        <div class="game-controls-bar">
+          <div class="mode-switch">
+            <button class="pill active" data-gmode="silhouette">👤 Modo Silueta</button>
+            <button class="pill" data-gmode="counter">⚔️ Desafío de Tipos</button>
+          </div>
+          <select id="game-gen">
+            <option value="1-151">Kanto (#1 - #151)</option>
+            <option value="152-386">Johto y Hoenn (#152 - #386)</option>
+            <option value="387-649">Sinnoh y Teselia (#387 - #649)</option>
+            <option value="1-905" selected>Todas las Regiones (#1 - #905)</option>
+          </select>
+        </div>
+
+        <div class="game-arena">
+          <div class="timer-bar-bg">
+            <div id="game-timer-bar" class="timer-bar-fill"></div>
+          </div>
+
+          <div class="sprite-stage">
+            <div class="radar-rings"></div>
+            <img id="game-sprite" src="" alt="Pokémon misterioso" class="silhouette" />
+          </div>
+
+          <p id="game-prompt" class="game-prompt">¿Qué Pokémon se esconde en la silueta?</p>
+          <div id="game-hint-box" class="game-hint hidden"></div>
+
+          <div id="game-options" class="game-options"></div>
+
+          <div class="game-footer-actions">
+            <button id="btn-game-hint" class="btn-secondary">💡 Pista de Tipo</button>
+            <button id="btn-game-next" class="btn-primary hidden">Siguiente Pokémon ➔</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button id="btn-close-modal" class="modal-close" aria-label="Cerrar">✕</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <p>PoGO Hub · Información en español sincronizada en tiempo real · Listo para GitHub Pages</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
